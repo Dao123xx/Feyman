@@ -1,0 +1,1941 @@
+/* --- 基础镂空架构 --- */
+#feyman-overlay {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important;
+    width: 100vw !important; height: 100vh !important;
+    background: transparent !important; 
+    z-index: 2147483647 !important;
+    user-select: none !important;
+    overflow: hidden !important;
+    cursor: default !important;
+}
+
+#feyman-overlay.feyman-not-allowed { cursor: not-allowed !important; }
+
+/* --- 镂空选框：爱马仕橙 --- */
+#feyman-selection {
+    position: absolute !important;
+    border: 2px solid #FF7700 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+    z-index: 2147483640 !important;
+    cursor: default !important;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5) !important;
+}
+
+#feyman-selection.feyman-confirmed {
+    cursor: move !important;
+}
+
+/* AI 模式下：选区内保持默认光标 */
+#feyman-selection.feyman-ai-locked {
+    cursor: default !important;
+}
+
+/* 录制中：绿色边框，无遮罩，3px 细边框 */
+#feyman-selection.feyman-recording-active {
+    border: 3px solid #34C759 !important;
+    box-shadow: none !important;
+    cursor: none !important;
+    transition: border-color 0.3s ease !important;
+}
+
+/* 暂停中：橙色边框，无遮罩 */
+#feyman-selection.feyman-recording-paused {
+    border: 3px solid #FF7700 !important;
+    box-shadow: none !important;
+    cursor: default !important;
+    transition: border-color 0.3s ease !important;
+}
+
+/* 金句采集：仅保留干净边框，并给出轻微监测态发光 */
+#feyman-selection.feyman-quote-monitoring {
+    border: 3px solid #FF7700 !important;
+    cursor: default !important;
+    transition: none !important;
+    box-shadow:
+        0 0 0 9999px rgba(0, 0, 0, 0.5) !important,
+        0 0 0 1px rgba(255, 119, 0, 0.55),
+        0 0 24px rgba(255, 119, 0, 0.28) !important;
+}
+
+.feyman-handle {
+    position: absolute !important;
+    width: 8px !important; height: 8px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #FF7700 !important;
+    z-index: 2147483647 !important;
+    border-radius: 1px !important;
+}
+
+/* --- 爱马仕橙高级标签 --- */
+#feyman-follower {
+    position: fixed !important;
+    padding: 10px 18px !important;
+    background: linear-gradient(135deg, #FF7700 0%, #E65C00 100%) !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    box-shadow: 0 6px 20px rgba(255, 119, 0, 0.25) !important;
+    pointer-events: none !important;
+    z-index: 2147483647 !important;
+    display: none;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    transition: opacity 0.1s ease !important;
+    white-space: nowrap !important;
+}
+
+.feyman-follower-main {
+    font-family: "Inter", sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
+    margin-bottom: 3px !important;
+    line-height: 1.2 !important;
+}
+
+.feyman-follower-sub {
+    font-family: "Inter", sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    letter-spacing: 1.5px !important;
+    opacity: 0.85 !important;
+    text-indent: 0 !important;
+}
+
+/* --- 实时分辨率显示（与选区框同层，始终在 AI 面板之下）--- */
+#feyman-res-info {
+    position: fixed !important;
+    padding: 6px 10px !important;
+    background: rgba(20, 20, 22, 0.85) !important;
+    color: #fff !important;
+    font-family: "Inter", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    border-radius: 6px !important;
+    pointer-events: none !important;
+    z-index: 2147483640 !important; /* 与 #feyman-selection 一致，低于 AI 面板 2147483646 */
+    display: none;
+    backdrop-filter: blur(8px) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    white-space: nowrap !important;
+}
+
+/* --- 工具栏（与选区框同层，始终在 AI 面板之下）--- */
+#feyman-toolbar {
+    position: absolute !important;
+    display: flex !important;
+    align-items: center !important;
+    height: 64px !important;
+    padding: 0 12px !important;
+    background: rgba(20, 20, 22, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6) !important;
+    z-index: 2147483640 !important; /* 与 #feyman-selection 一致，低于 AI 面板 2147483646 */
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    transition: all 0.2s ease !important;
+    overflow: hidden !important;
+    transform: translateZ(0) !important;
+    backface-visibility: hidden !important;
+    will-change: transform, opacity !important;
+}
+
+#feyman-toolbar.feyman-toolbar-collapsed {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: #FF7700 !important;
+    box-shadow: 0 10px 26px rgba(255, 119, 0, 0.45) !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    justify-content: center !important;
+}
+/* AI 面板打开时：工具栏折叠为更小橙点 + 呼吸动效 */
+.feyman-has-ai-panel #feyman-toolbar.feyman-toolbar-collapsed {
+    width: 20px !important;
+    height: 20px !important;
+    animation: feyman-follower-breathe 2.5s ease-in-out infinite !important;
+}
+@keyframes feyman-follower-breathe {
+    0%, 100% { opacity: 1; transform: translateZ(0) scale(1); }
+    50% { opacity: 0.75; transform: translateZ(0) scale(1.08); }
+}
+.feyman-has-ai-panel #feyman-toolbar.feyman-toolbar-collapsed:hover {
+    width: auto !important;
+    height: 64px !important;
+    animation: none !important;
+}
+
+#feyman-toolbar.feyman-toolbar-collapsed .feyman-btn,
+#feyman-toolbar.feyman-toolbar-collapsed .feyman-divider {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale(0.8) !important;
+}
+
+#feyman-toolbar.feyman-toolbar-collapsed:hover {
+    width: auto !important;
+    height: 64px !important;
+    padding: 0 12px !important;
+    border-radius: 12px !important;
+    background: rgba(20, 20, 22, 0.96) !important;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+#feyman-toolbar.feyman-toolbar-collapsed:hover .feyman-btn,
+#feyman-toolbar.feyman-toolbar-collapsed:hover .feyman-divider {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: scale(1) !important;
+}
+
+.feyman-btn {
+    position: relative !important;
+    width: 58px !important; height: 54px !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    cursor: pointer !important; border-radius: 8px !important;
+    color: #E0E0E0 !important; transition: all 0.2s ease !important;
+}
+
+.feyman-btn:hover { background: rgba(255, 255, 255, 0.1) !important; color: #FFFFFF !important; }
+.feyman-btn svg { width: 20px !important; height: 20px !important; fill: currentColor !important; margin-bottom: 4px !important; }
+.feyman-btn span { font-size: 10px !important; font-weight: 400 !important; }
+
+.feyman-annotate-active {
+    background: #FF7700 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 18px rgba(255, 119, 0, 0.35) !important;
+}
+
+/* --- 标注子工具栏（毛玻璃）--- */
+#feyman-mark-toolbar {
+    position: absolute !important;
+    display: none;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 44px !important;
+    height: auto !important;
+    max-width: min(96vw, 560px) !important;
+    padding: 6px 10px !important;
+    background: rgba(20, 20, 22, 0.75) !important;
+    backdrop-filter: blur(16px) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55) !important;
+    z-index: 2147483647 !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+/* 选区内标注层：与选区同大，设备像素对齐；仅选中工具时可绘 */
+#feyman-mark-layer.feyman-mark-layer {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+    box-sizing: border-box !important;
+    touch-action: none !important;
+}
+
+#feyman-selection.feyman-mark-interactive #feyman-mark-layer.feyman-mark-layer {
+    pointer-events: auto !important;
+    cursor: crosshair !important;
+}
+
+.feyman-mark-btn {
+    width: 34px !important;
+    height: 34px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
+    color: #E0E0E0 !important;
+    transition: all 0.2s ease !important;
+}
+
+.feyman-mark-btn:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+}
+
+.feyman-mark-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+}
+
+.feyman-mark-active {
+    background: #FF7700 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px rgba(255, 119, 0, 0.35) !important;
+}
+
+#feyman-mark-emoji-strip {
+    flex: 1 1 100% !important;
+    display: none;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.feyman-mark-emoji-pick {
+    font-size: 22px !important;
+    line-height: 1 !important;
+    padding: 4px 8px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    cursor: pointer !important;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+.feyman-mark-emoji-pick:hover {
+    background: rgba(255, 119, 0, 0.35) !important;
+}
+
+.feyman-mark-text-floating {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    background: rgba(22, 22, 24, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 10px !important;
+    padding: 10px !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45) !important;
+    box-sizing: border-box !important;
+}
+
+.feyman-mark-text-floating-input {
+    width: 100% !important;
+    min-height: 56px !important;
+    resize: vertical !important;
+    box-sizing: border-box !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: rgba(0, 0, 0, 0.35) !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    padding: 8px !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+}
+
+.feyman-mark-text-floating-actions {
+    display: flex !important;
+    gap: 8px !important;
+    justify-content: flex-end !important;
+    margin-top: 8px !important;
+}
+
+.feyman-mark-text-floating-ok,
+.feyman-mark-text-floating-cancel {
+    padding: 6px 14px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    cursor: pointer !important;
+    font-size: 13px !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+}
+
+.feyman-mark-text-floating-ok {
+    background: #FF7700 !important;
+    color: #fff !important;
+}
+
+.feyman-mark-text-floating-cancel {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ddd !important;
+}
+
+/* --- HOT 角标 --- */
+.feyman-hot-badge {
+    position: absolute !important;
+    top: 4px !important;
+    right: 4px !important;
+    background: linear-gradient(135deg, #FF7700 0%, #FF3B30 100%) !important;
+    color: white !important;
+    font-size: 8px !important;
+    font-weight: 800 !important;
+    padding: 2px 4px !important;
+    border-radius: 6px !important;
+    transform: scale(0.8) !important;
+    box-shadow: 0 2px 5px rgba(255, 59, 48, 0.3) !important;
+    line-height: 1 !important;
+    z-index: 10 !important;
+}
+
+/* --- AI 侧边面板（宽高可由 JS 设置，拖拽边缘可调大小）--- */
+#feyman-ai-panel {
+    position: absolute !important;
+    width: 420px;
+    height: 720px;
+    min-width: 400px !important;
+    min-height: 300px !important;
+    background: rgba(18, 18, 20, 0.78) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.55) !important;
+    z-index: 2147483646 !important; /* 高于选区/工具栏/分辨率(2147483640)，全屏与小窗时都盖住它们 */
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    padding: 16px !important;
+    color: #F3F3F3 !important;
+    font-family: "Inter", sans-serif !important;
+    font-size: 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important; /* 允许底部模型下拉完整露出，不被裁切 */
+    isolation: isolate !important; /* 避免展开历史等叠加层时四角出现黑块 */
+    opacity: 0 !important;
+    transform: translateY(8px) !important;
+    visibility: hidden !important;
+    transition: opacity 0.18s ease, transform 0.18s ease !important;
+}
+
+#feyman-ai-panel.feyman-ai-panel-show {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    visibility: visible !important;
+}
+/* 沉浸全屏：铺满整个网页；页面不可滚动，空白处默认光标，仅图标为 pointer */
+#feyman-ai-panel.feyman-ai-panel-fullscreen {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    cursor: default !important;
+}
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-top-controls,
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-drag-bar {
+    cursor: default !important;
+}
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-top-controls button,
+#feyman-ai-panel.feyman-ai-panel-fullscreen button[class*="fullscreen"],
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-panel-close {
+    cursor: pointer !important;
+}
+/* 全屏时加载图标尺寸与默认面板一致，不随面板放大缩小 */
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-msg-loading-wrap {
+    flex-shrink: 0 !important;
+}
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-loading-video,
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-loading-mobius {
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    flex-shrink: 0 !important;
+}
+
+/* 全屏时：对话区左右留白 48px，用户气泡不贴边；滚动条常驻，静止时淡、滚动/悬停时明显 */
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-response {
+    padding: 6px 48px 2px 48px !important;
+    box-sizing: border-box !important;
+}
+#feyman-ai-panel.feyman-ai-panel-fullscreen .feyman-ai-msg.user {
+    margin-right: 0 !important;
+    margin-left: auto !important;
+    max-width: calc(100% - 32px) !important;
+}
+/* 左边缘 / 上边缘拖拽条：拉伸光标，不参与布局 */
+.feyman-ai-resize-handle {
+    position: absolute !important;
+    z-index: 100 !important;
+    pointer-events: auto !important;
+}
+.feyman-ai-resize-handle-left {
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 8px !important;
+    cursor: ew-resize !important;
+}
+.feyman-ai-resize-handle-top {
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    height: 8px !important;
+    cursor: ns-resize !important;
+}
+.feyman-ai-resize-handle-right {
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 8px !important;
+    cursor: ew-resize !important;
+}
+.feyman-ai-resize-handle-bottom {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 8px !important;
+    cursor: ns-resize !important;
+}
+.feyman-ai-resize-handle-top-left {
+    left: 0 !important;
+    top: 0 !important;
+    width: 12px !important;
+    height: 12px !important;
+    cursor: nwse-resize !important;
+}
+.feyman-ai-resize-handle-top-right {
+    right: 0 !important;
+    top: 0 !important;
+    width: 12px !important;
+    height: 12px !important;
+    cursor: nesw-resize !important;
+}
+.feyman-ai-resize-handle-bottom-left {
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 12px !important;
+    height: 12px !important;
+    cursor: nesw-resize !important;
+}
+.feyman-ai-resize-handle-bottom-right {
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 12px !important;
+    height: 12px !important;
+    cursor: nwse-resize !important;
+}
+
+.feyman-ai-header-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+    min-width: 0 !important;
+}
+
+.feyman-ai-title {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px !important;
+    color: #FFFFFF !important;
+    flex: 1 !important;
+    cursor: move !important;
+}
+
+.feyman-ai-history-btn {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    background: rgba(255,255,255,0.08) !important;
+    color: #FFFFFF !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+
+.feyman-ai-history-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+    fill: currentColor !important;
+}
+
+.feyman-ai-history-overlay {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 10 !important; /* 默认置于输入框之上 */
+    display: none;
+    border-radius: 16px !important;
+    overflow: hidden !important; /* 裁切圆角，避免四角黑块溢出 */
+}
+
+.feyman-ai-history-overlay.is-open {
+    display: block !important;
+    z-index: 1001 !important; /* 高于顶部控制栏(1000)，保证历史图标与清空全部可点击 */
+}
+/* 展开历史记录时隐藏标题栏图标和文字，避免与历史栏叠在一起 */
+#feyman-ai-panel.feyman-ai-panel-history-open .feyman-ai-header-left {
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+#feyman-ai-panel.feyman-ai-panel-history-open .feyman-ai-top-controls {
+    cursor: default !important;
+}
+
+.feyman-ai-history-mask {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 0 !important;
+    background: rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: blur(2px) !important;
+}
+
+.feyman-ai-history-panel {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 82% !important;
+    padding-top: 12px !important;
+    min-width: 220px !important;
+    max-width: 330px !important;
+    background: rgba(18, 18, 20, 0.92) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 16px !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 20px rgba(255,255,255,0.06) !important;
+}
+.feyman-ai-history-panel .feyman-ai-history-actions {
+    margin-top: 0 !important;
+}
+
+.feyman-ai-history-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 10px !important;
+    position: relative !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
+}
+.feyman-ai-history-title-icon {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #FFFFFF !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 3 !important;
+}
+.feyman-ai-history-title-icon:hover {
+    background: rgba(255,255,255,0.1) !important;
+}
+.feyman-ai-history-title-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+    pointer-events: none !important;
+}
+
+.feyman-ai-history-clear {
+    padding: 4px 8px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: #FFFFFF !important;
+    font-size: 11px !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 3 !important;
+}
+.feyman-ai-history-clear:hover {
+    background: rgba(255,255,255,0.12) !important;
+}
+
+.feyman-ai-history-del {
+    margin-left: auto !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: #FFFFFF !important;
+    font-size: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+
+.feyman-ai-history-title {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #FF7700 !important;
+    margin-bottom: 10px !important;
+}
+
+.feyman-ai-history-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    overflow: auto !important;
+    max-height: calc(100% - 30px) !important;
+}
+
+.feyman-ai-history-item {
+    display: flex !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    background: rgba(255,255,255,0.04) !important;
+    cursor: pointer !important;
+}
+
+.feyman-ai-history-item.is-draft .feyman-ai-history-q {
+    color: rgba(255, 119, 0, 0.95) !important;
+}
+.feyman-ai-history-item img {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    object-fit: cover !important;
+}
+
+.feyman-ai-history-text {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+}
+
+.feyman-ai-history-q,
+.feyman-ai-history-a {
+    font-size: 11px !important;
+    color: #EDEDED !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* 输入区媒体行：缩略图 1:1 + 占位符 + 重选；留出顶部栏高度，不与标题重叠 */
+.feyman-ai-media-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
+    margin-top: 40px !important;
+}
+.feyman-ai-thumb-wrap {
+    position: relative !important;
+    width: 72px !important;
+    height: 72px !important;
+    flex-shrink: 0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    cursor: zoom-in !important;
+}
+.feyman-ai-thumb {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+.feyman-ai-recapture {
+    position: absolute !important;
+    bottom: 4px !important;
+    left: 4px !important;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: rgba(0,0,0,0.5) !important;
+    color: #FF7700 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.feyman-ai-recapture:hover {
+    background: rgba(255,119,0,0.25) !important;
+}
+.feyman-ai-recapture svg {
+    width: 14px !important;
+    height: 14px !important;
+    fill: currentColor !important;
+}
+.feyman-ai-thumb-placeholder {
+    width: 72px !important;
+    height: 72px !important;
+    flex-shrink: 0 !important;
+    border: 2px dashed rgba(255,255,255,0.25) !important;
+    border-radius: 12px !important;
+    background: rgba(255,255,255,0.03) !important;
+    color: rgba(255,255,255,0.4) !important;
+    font-size: 24px !important;
+    font-weight: 300 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: default !important;
+}
+
+/* 模型切换：现置于输入框下方左侧，与发送按钮同一行 */
+.feyman-ai-model-wrap {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    cursor: pointer !important;
+    padding: 4px 8px !important;
+    border-radius: 8px !important;
+}
+.feyman-ai-model-wrap:hover {
+    background: rgba(255,255,255,0.06) !important;
+}
+.feyman-ai-input-bar .feyman-ai-model-wrap {
+    padding: 2px 6px !important;
+}
+.feyman-ai-model-label {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #FF7700 !important;
+    letter-spacing: 0.4px !important;
+}
+.feyman-ai-input-bar .feyman-ai-model-label {
+    font-size: 12px !important;
+}
+.feyman-ai-model-arrow {
+    font-size: 10px !important;
+    color: rgba(255,255,255,0.6) !important;
+    transition: transform 0.2s ease !important;
+}
+.feyman-ai-model-wrap.is-open .feyman-ai-model-arrow {
+    transform: rotate(180deg) !important;
+}
+.feyman-ai-model-list {
+    position: absolute !important;
+    top: 100% !important;
+    right: 0 !important;
+    margin-top: 4px !important;
+    min-width: 160px !important;
+    padding: 6px !important;
+    background: rgba(18, 18, 20, 0.96) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4) !important;
+    z-index: 10 !important;
+    display: none !important;
+}
+/* 输入栏内的模型下拉：向上展开，不挡住输入框 */
+.feyman-ai-input-bar .feyman-ai-model-list {
+    top: auto !important;
+    bottom: 100% !important;
+    right: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
+}
+.feyman-ai-model-wrap.is-open .feyman-ai-model-list {
+    display: block !important;
+}
+.feyman-ai-model-item {
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    cursor: pointer !important;
+}
+.feyman-ai-model-item.is-active {
+    color: #FF7700 !important;
+    font-weight: 600 !important;
+}
+.feyman-ai-model-item.is-inactive {
+    color: rgba(255,255,255,0.45) !important;
+    cursor: default !important;
+}
+.feyman-ai-model-item.is-add {
+    color: #5AC8FA !important;
+    font-weight: 500 !important;
+    margin-top: 4px !important;
+    border-top: 1px solid rgba(255,255,255,0.08) !important;
+    padding-top: 10px !important;
+}
+
+/* 加载态：仅显示莫比乌斯环图标，不带气泡方框 */
+.feyman-ai-msg.assistant.feyman-ai-msg-loading {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+.feyman-ai-msg-loading {
+    display: block !important;
+}
+/* 加载态：像素动态表情视频（替换原莫比乌斯环） */
+.feyman-ai-loading-video {
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    object-fit: contain !important;
+    display: block !important;
+    flex-shrink: 0 !important;
+}
+.feyman-ai-loading-mobius {
+    width: 80px !important;
+    height: 80px !important;
+    display: block !important;
+}
+/* 加载态：图标在左，流式文字在右 */
+.feyman-ai-msg-loading-wrap {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+}
+.feyman-ai-msg-streaming-text {
+    flex: 1 !important;
+    min-width: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.75 !important;
+    color: #F2F2F2 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+/* 底环：完整环线，不设 dasharray */
+.feyman-ai-loading-mobius-bg {
+    fill: none !important;
+    stroke-linecap: round !important;
+}
+/* 线条流动：光段沿路径运动，不做整体旋转 */
+.feyman-ai-loading-mobius-flow {
+    fill: none !important;
+    stroke-linecap: round !important;
+    stroke-dasharray: 0.2 0.8 !important;
+    animation: feyman-gemini-mobius-flow 1.2s linear infinite !important;
+}
+@keyframes feyman-gemini-mobius-flow {
+    0% { stroke-dashoffset: 0 !important; }
+    100% { stroke-dashoffset: 1 !important; }
+}
+.feyman-ai-loading-text {
+    font-size: 13px !important;
+    color: rgba(255,255,255,0.9) !important;
+}
+
+.feyman-ai-quick {
+    display: none !important;
+}
+
+.feyman-ai-input-wrap {
+    width: 100% !important;
+    position: relative !important;
+    margin-top: auto !important;
+    flex-shrink: 0 !important;
+    z-index: 5 !important; /* 保证输入栏与发送/中断按钮始终在对话区之上，可点击 */
+    overflow: visible !important;
+}
+/* 输入框外框：一个圆角框，内含输入区 + 底部模型/发送栏，正文与发送之间无分割线 */
+.feyman-ai-input-box {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    background: rgba(255,255,255,0.08) !important;
+}
+.feyman-ai-input-row {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    display: block !important;
+    overflow: visible !important;
+}
+.feyman-ai-input-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 4px 10px 6px 10px !important;
+    min-height: 32px !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+}
+.feyman-ai-model-wrap {
+    overflow: visible !important;
+}
+
+/* 顶部控制区：留出 top 8px 给上边缘拉伸；“AI 助手”与全屏图标之间可拖拽，整条为 move 光标 */
+.feyman-ai-top-controls {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 8px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    z-index: 1000 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    cursor: move !important;
+}
+.feyman-ai-top-controls button {
+    cursor: pointer !important;
+}
+.feyman-ai-drag-bar {
+    flex: 1 !important;
+    min-width: 40px !important;
+    cursor: move !important;
+    -webkit-appearance: none !important;
+    background: transparent !important;
+    border: none !important;
+}
+.feyman-ai-panel-fullscreen {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: rgba(255,255,255,0.6) !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    z-index: 1002 !important;
+}
+.feyman-ai-panel-fullscreen:hover {
+    color: rgba(255,255,255,0.9) !important;
+}
+.feyman-ai-panel-fullscreen svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+}
+/* 全屏图标：在输入框内部右上角 */
+.feyman-ai-input-expand {
+    position: absolute !important;
+    top: 8px !important;
+    right: 10px !important;
+    width: 28px !important;
+    height: 28px !important;
+    z-index: 2 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: rgba(255,255,255,0.5) !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 0.2s ease, visibility 0.2s ease !important;
+    pointer-events: none !important;
+}
+.feyman-ai-input-expand.is-visible,
+.feyman-ai-input-expand.is-expanded {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+.feyman-ai-input-expand:hover {
+    color: #FF7700 !important;
+}
+.feyman-ai-input-expand .feyman-ai-collapse-icon {
+    display: none !important;
+}
+.feyman-ai-input-expand.is-expanded .feyman-ai-expand-icon {
+    display: none !important;
+}
+.feyman-ai-input-expand.is-expanded .feyman-ai-collapse-icon {
+    display: flex !important;
+}
+.feyman-ai-input-expand svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+}
+.feyman-ai-panel-close {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: rgba(255,255,255,0.6) !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    z-index: 1002 !important;
+}
+.feyman-ai-panel-close:hover {
+    color: #FF3B30 !important;
+}
+.feyman-ai-panel-close svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+}
+
+.feyman-ai-input {
+    width: 100% !important;
+    min-height: 38px !important;
+    resize: none !important;
+    border-radius: 0 !important;
+    padding: 10px 40px 10px 14px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    border: none !important;
+    background: transparent !important;
+    color: #FFFFFF !important;
+    font-size: 14px !important;
+    outline: none !important;
+    line-height: 1.4 !important;
+    overflow-y: hidden !important;
+    flex: none !important;
+    display: block !important;
+}
+.feyman-ai-input.has-scroll {
+    overflow-y: auto !important;
+}
+
+.feyman-ai-input::placeholder {
+    color: rgba(255,255,255,0.5) !important;
+}
+
+.feyman-ai-send {
+    width: 28px !important;
+    height: 28px !important;
+    flex-shrink: 0 !important;
+    border-radius: 999px !important;
+    border: none !important;
+    background: #FF7700 !important;
+    color: #FFFFFF !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: 0 6px 16px rgba(255, 119, 0, 0.35) !important;
+}
+
+.feyman-ai-send svg {
+    width: 16px !important;
+    height: 16px !important;
+    fill: currentColor !important;
+}
+
+.feyman-ai-send.is-loading {
+    opacity: 0.7 !important;
+    cursor: pointer !important; /* 流式/思考时保持可点击中断，不用 wait 光标 */
+    position: relative !important;
+    z-index: 6 !important; /* 确保中断按钮始终可点 */
+}
+
+.feyman-ai-msg-interrupted {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 6px 0 8px !important;
+    flex-wrap: wrap !important;
+}
+.feyman-ai-interrupted-text {
+    font-size: 12px !important;
+    color: rgba(255,255,255,0.45) !important;
+}
+/* 重新回答：弹出选项（简单回答 / 更详尽回答） */
+.feyman-ai-regen-choice {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 4px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: rgba(28,28,28,0.98) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+}
+.feyman-ai-regen-opt {
+    font-size: 13px !important;
+    padding: 6px 12px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: #F2F2F2 !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+}
+.feyman-ai-regen-opt:hover {
+    background: rgba(255,255,255,0.1) !important;
+}
+
+.feyman-ai-regenerate-btn {
+    font-size: 12px !important;
+    padding: 4px 10px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: rgba(255,255,255,0.9) !important;
+    cursor: pointer !important;
+}
+.feyman-ai-regenerate-btn:hover {
+    background: rgba(255,255,255,0.1) !important;
+}
+
+/* Point 26：包装层提供定位基准，气泡固定于可见区域右下角 */
+.feyman-ai-response-wrap {
+    width: 100% !important;
+    max-height: none !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+}
+.feyman-ai-response {
+    width: 100% !important;
+    max-height: none !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    padding: 6px 2px 2px !important;
+}
+
+/* 对话区滚动条：槽位固定不随显隐变化，防文字重排；静止时渐隐，滚动时渐显 */
+#feyman-ai-panel .feyman-ai-response {
+    scrollbar-gutter: stable !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: transparent transparent !important;
+}
+#feyman-ai-panel .feyman-ai-response.feyman-ai-response-scrolling {
+    scrollbar-color: rgba(255,255,255,0.5) transparent !important;
+}
+/* WebKit：槽位固定 10px 不随显隐变化，避免文字重排；无渐隐，静止 0.8s 后直接消失 */
+#feyman-ai-panel .feyman-ai-response::-webkit-scrollbar {
+    width: 10px !important;
+}
+#feyman-ai-panel .feyman-ai-response::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+#feyman-ai-panel .feyman-ai-response::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0) !important;
+    border-radius: 5px !important;
+}
+#feyman-ai-panel .feyman-ai-response.feyman-ai-response-scrolling::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.5) !important;
+}
+
+/* Point 26 滚动导航气泡：右下角悬浮，逻辑驱动，不在消息上做已读标记 */
+.feyman-ai-scroll-bubble {
+    position: absolute !important;
+    right: 10px !important;
+    bottom: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 14px !important;
+    background: #ffffff !important;
+    color: #333 !important;
+    font-size: 12px !important;
+    border-radius: 999px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: opacity 0.2s ease, visibility 0.2s ease !important;
+    z-index: 3 !important;
+}
+.feyman-ai-scroll-bubble-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+.feyman-ai-scroll-bubble-arrow {
+    font-size: 14px !important;
+    line-height: 1 !important;
+}
+
+/* 气泡仅用于用户消息；助手消息无气泡框；对话区文字可选中，光标为竖杠，支持右键/快捷键复制剪切粘贴 */
+.feyman-ai-msg {
+    display: block !important;
+    width: max-content !important;
+    max-width: 88% !important;
+    box-sizing: border-box !important;
+    font-size: 13px !important;
+    line-height: 1.75 !important;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: #F2F2F2 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+}
+.feyman-ai-response {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+}
+
+.feyman-ai-msg.user {
+    align-self: flex-end !important;
+    background: rgba(255,119,0,0.18) !important;
+    border: 1px solid rgba(255,119,0,0.35) !important;
+}
+
+/* AI 回答：无气泡框，仅保留对齐与文字样式 */
+.feyman-ai-msg.assistant {
+    align-self: flex-start !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 0 0 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* 正文区：首段左上角静态莫比乌斯 + 正文，行距加大 */
+.feyman-ai-msg-body {
+    display: block !important;
+    width: 100% !important;
+}
+.feyman-ai-msg-main-wrap {
+    display: block !important;
+    width: 100% !important;
+}
+.feyman-ai-msg.assistant > .feyman-ai-msg-body .feyman-ai-msg-main,
+.feyman-ai-msg-main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 13px !important;
+    line-height: 1.75 !important;
+    color: #F2F2F2 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+}
+.feyman-ai-msg-main strong {
+    font-weight: 600 !important;
+}
+/* 操作栏：无分割线，与正文左对齐 */
+.feyman-ai-msg-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 0 !important;
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+}
+/* 最新回答：复制+重新回答常亮 */
+.feyman-ai-msg-actions.is-latest {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+/* 非最新回答：仅复制，默认隐藏，悬停时浮现 */
+.feyman-ai-msg-actions.is-old {
+    opacity: 0 !important;
+    visibility: visible !important;
+    transition: opacity 0.15s ease !important;
+}
+.feyman-ai-msg.assistant:hover .feyman-ai-msg-actions.is-old {
+    opacity: 1 !important;
+}
+.feyman-ai-msg-actions.is-old .feyman-ai-msg-regen {
+    display: none !important;
+}
+.feyman-ai-msg-action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: rgba(255,255,255,0.5) !important;
+    cursor: pointer !important;
+}
+.feyman-ai-msg-action-btn:hover {
+    background: rgba(255,255,255,0.1) !important;
+    color: rgba(255,255,255,0.9) !important;
+}
+.feyman-ai-msg-action-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+    fill: currentColor !important;
+}
+
+.feyman-ai-hooks {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 10px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(255,255,255,0.08) !important;
+    font-size: 13px !important;
+    color: #F2F2F2 !important;
+    font-weight: 600 !important;
+    font-style: normal !important;
+    white-space: pre-wrap !important;
+}
+
+/* --- AI 全屏预览 --- */
+#feyman-ai-preview {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: #000000e6 !important;
+    backdrop-filter: blur(20px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 2147483647 !important;
+    cursor: zoom-out !important;
+}
+
+.feyman-ai-preview-img {
+    max-width: 92vw !important;
+    max-height: 92vh !important;
+    border-radius: 14px !important;
+    box-shadow: 0 16px 46px rgba(0,0,0,0.6) !important;
+}
+
+.feyman-ai-preview-toolbar {
+    position: absolute !important;
+    top: 18px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 10px 14px !important;
+    background: rgba(20, 20, 22, 0.7) !important;
+    backdrop-filter: blur(18px) !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    z-index: 2147483647 !important;
+}
+
+.feyman-ai-preview-tools,
+.feyman-ai-preview-colors,
+.feyman-ai-preview-size {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.feyman-ai-tool {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    background: rgba(255,255,255,0.08) !important;
+    color: #FFFFFF !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+
+.feyman-ai-tool svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+}
+
+.feyman-ai-tool.is-active {
+    background: #FF7700 !important;
+    border-color: #FF7700 !important;
+    box-shadow: 0 6px 16px rgba(255, 119, 0, 0.35) !important;
+}
+
+.feyman-ai-color {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: var(--color, #FF7700) !important;
+    cursor: pointer !important;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.2) !important;
+}
+
+.feyman-ai-color.is-active {
+    box-shadow: 0 0 0 2px #FF7700 !important;
+}
+
+.feyman-ai-color[data-color="#FF7700"] { --color: #FF7700; }
+.feyman-ai-color[data-color="#FF3B30"] { --color: #FF3B30; }
+.feyman-ai-color[data-color="#FFFFFF"] { --color: #FFFFFF; }
+.feyman-ai-color[data-color="#111111"] { --color: #111111; }
+
+.feyman-ai-size {
+    width: 110px !important;
+    accent-color: #FF7700 !important;
+}
+
+.feyman-active-mode .wbp-controls-pos, 
+.feyman-active-mode .bpx-player-state-hint,
+.feyman-active-mode .ytp-bezel,
+.feyman-active-mode .ytp-large-play-button {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+.feyman-btn-done:hover { color: #34C759 !important; }
+.feyman-btn-close:hover { color: #FF3B30 !important; }
+
+/* --- 录屏工具栏样式 --- */
+#feyman-recording-toolbar {
+    position: fixed !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    height: 56px !important;
+    padding: 0 20px !important;
+    background: rgba(20, 20, 22, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.8) !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    top: 30px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    bottom: auto !important;
+    transition: border-color 0.3s ease !important;
+}
+
+/* 录制中（绿色） */
+.feyman-toolbar-active {
+    border: 2px solid #34C759 !important;
+}
+.feyman-toolbar-active .feyman-recording-timer {
+    color: #34C759 !important;
+    text-shadow: 0 0 10px rgba(52, 199, 89, 0.5) !important;
+}
+
+/* 暂停中（橙色） */
+.feyman-toolbar-paused {
+    border: 2px solid #FF7700 !important;
+}
+.feyman-toolbar-paused .feyman-recording-timer {
+    color: #FF7700 !important;
+    text-shadow: 0 0 10px rgba(255, 119, 0, 0.5) !important;
+}
+
+.feyman-recording-timer {
+    font-family: 'Monaco', 'Consolas', monospace !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    letter-spacing: 2px !important;
+    min-width: 110px !important;
+    text-align: center !important;
+    user-select: none !important;
+}
+
+.feyman-rec-btn {
+    width: 40px !important;
+    height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    transition: all 0.2s ease !important;
+    color: #FFFFFF !important;
+}
+
+.feyman-rec-btn:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    transform: scale(1.1) !important;
+}
+
+.feyman-rec-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    fill: currentColor !important;
+}
+
+.feyman-rec-pause:hover { color: #FFD700 !important; }
+.feyman-rec-stop:hover { color: #34C759 !important; }
+.feyman-rec-cancel:hover { color: #FF3B30 !important; }
+
+.feyman-divider {
+    width: 1px !important;
+    height: 40px !important;
+    background: rgba(255, 255, 255, 0.15) !important;
+    margin: 0 4px !important;
+}
+
+/* --- v33.32 长文截图预览（微信同款增量拼接）--- */
+#feyman-longshot-preview-panel {
+    position: fixed !important;
+    width: auto !important;
+    max-width: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: calc(100vh - 16px) !important;
+    border-radius: 16px !important;
+    background: rgba(20, 20, 22, 0.85) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    backdrop-filter: blur(16px) !important;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.6) !important;
+    z-index: 2147483647 !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+}
+
+.feyman-longshot-preview-head {
+    padding: 12px 14px 8px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+.feyman-longshot-preview-title {
+    font-family: "Inter", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: rgba(255,255,255,0.95) !important;
+}
+
+.feyman-longshot-preview-hint {
+    font-family: "Inter", sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    color: rgba(255,255,255,0.7) !important;
+}
+
+.feyman-longshot-preview-body {
+    padding: 0 12px 12px 12px !important;
+    flex: 1 1 auto !important;
+    min-height: 120px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.feyman-longshot-preview-canvas {
+    display: block !important;
+    background: transparent !important;
+    border-radius: 10px !important;
+}
+
+.feyman-longshot-preview-actions {
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    padding: 0 14px 14px 14px !important;
+}
+
+.feyman-longshot-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: #FFFFFF !important;
+    transition: transform 0.15s ease, background 0.15s ease !important;
+    user-select: none !important;
+}
+
+.feyman-longshot-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    fill: currentColor !important;
+}
+
+.feyman-longshot-btn:hover {
+    transform: scale(1.06) !important;
+    background: rgba(255,255,255,0.12) !important;
+}
+
+/* --- v33.32 长文截图：保存/勾/叉操作栏 --- */
+#feyman-longshot-action-panel {
+    position: fixed !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    border-radius: 16px !important;
+    background: rgba(20, 20, 22, 0.85) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    backdrop-filter: blur(16px) !important;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.6) !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+}
+
+.feyman-longshot-action-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: #FFFFFF !important;
+    user-select: none !important;
+    transition: transform 0.15s ease, background 0.15s ease !important;
+}
+
+.feyman-longshot-action-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    fill: currentColor !important;
+}
+
+.feyman-longshot-action-btn:hover {
+    transform: scale(1.06) !important;
+    background: rgba(255,255,255,0.12) !important;
+}
+
+/* --- v33.33 金句采集动作栏 --- */
+#feyman-quote-action-panel {
+    position: fixed !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    border-radius: 16px !important;
+    background: rgba(20, 20, 22, 0.85) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    backdrop-filter: blur(16px) !important;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.6) !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    transition: transform 0.18s ease, opacity 0.18s ease !important;
+}
+
+#feyman-quote-action-panel.is-edge-hidden {
+    transform: translateY(calc(-100% + 10px)) !important;
+    opacity: 0.96 !important;
+}
+
+#feyman-quote-action-panel.is-edge-hidden.is-expanded {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+}
+
+.feyman-quote-action-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    background: rgba(255,255,255,0.06) !important;
+    color: #FFFFFF !important;
+    user-select: none !important;
+    transition: transform 0.15s ease, background 0.15s ease !important;
+}
+
+.feyman-quote-action-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    fill: currentColor !important;
+}
+
+.feyman-quote-action-btn:hover {
+    transform: scale(1.06) !important;
+    background: rgba(255,255,255,0.12) !important;
+}
+
+#feyman-quote-hint {
+    position: fixed !important;
+    padding: 6px 10px !important;
+    border-radius: 999px !important;
+    background: rgba(20, 20, 22, 0.88) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    color: rgba(255,255,255,0.92) !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    letter-spacing: 0.2px !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35) !important;
+    z-index: 2147483647 !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
+    transform: translateY(4px) !important;
+    transition: opacity 0.18s ease, transform 0.18s ease !important;
+}
+
+#feyman-quote-hint.is-visible {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+#feyman-quote-edge-hotzone {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    z-index: 2147483646 !important;
+    background: transparent !important;
+    pointer-events: auto !important;
+}
+
+#feyman-quote-countdown {
+    position: fixed !important;
+    inset: 0 !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    z-index: 2147483647 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
+
+.feyman-quote-countdown-bubble {
+    position: relative !important;
+    width: 168px !important;
+    height: 168px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle, rgba(20, 20, 22, 0.78) 0%, rgba(20, 20, 22, 0.58) 68%, rgba(20, 20, 22, 0.3) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    backdrop-filter: blur(18px) !important;
+    box-shadow: 0 18px 56px rgba(0,0,0,0.42) !important;
+    overflow: hidden !important;
+    transform: scale(0.92) !important;
+    opacity: 0 !important;
+}
+
+#feyman-quote-countdown.is-active .feyman-quote-countdown-bubble {
+    animation: feymanQuoteCountdownPop 0.9s ease forwards !important;
+}
+
+.feyman-quote-countdown-ring {
+    position: absolute !important;
+    inset: 10px !important;
+    border-radius: 50% !important;
+    border: 3px solid rgba(255,255,255,0.22) !important;
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.08),
+        0 0 24px rgba(255,255,255,0.08) !important;
+}
+
+.feyman-quote-countdown-num {
+    position: relative !important;
+    z-index: 1 !important;
+    font-size: 86px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    color: #FFFFFF !important;
+    text-shadow: 0 8px 24px rgba(0,0,0,0.35) !important;
+}
+
+@keyframes feymanQuoteCountdownPop {
+    0% {
+        transform: scale(0.82) !important;
+        opacity: 0 !important;
+    }
+    15% {
+        transform: scale(1) !important;
+        opacity: 1 !important;
+    }
+    72% {
+        transform: scale(1) !important;
+        opacity: 1 !important;
+    }
+    100% {
+        transform: scale(1.08) !important;
+        opacity: 0 !important;
+    }
+}
+
+/* 预览悬浮放大镜图标（仅视觉提示） */
+.feyman-longshot-magnifier {
+    position: absolute !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: rgba(255,255,255,0.95) !important;
+    pointer-events: none !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45) !important;
+    backdrop-filter: blur(6px) !important;
+    z-index: 5 !important;
+}
+
+/* 放大预览层：可滚轮缩放 + 拖拽移动 */
+#feyman-longshot-zoom-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    background: rgba(0, 0, 0, 0.78) !important;
+    pointer-events: auto !important;
+    cursor: grab !important;
+}
+
+#feyman-longshot-zoom-overlay.feyman-longshot-zoom-dragging,
+#feyman-longshot-zoom-overlay.feyman-longshot-zoom-dragging .feyman-longshot-zoom-img {
+    cursor: grabbing !important;
+}
+
+.feyman-longshot-zoom-img {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform-origin: center center !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    cursor: grab !important;
+}
